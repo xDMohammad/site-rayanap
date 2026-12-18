@@ -1,0 +1,9 @@
+node_modules/
+.env
+logs/
+*.log
+db/*.db
+db/*.db-journal
+uploads/software/files/*.exe
+.DS_Store
+Thumbs.db

@@ -16,7 +16,6 @@ const { createOtpSession, resendOtpSession, verifyOtpSession, cancelOtpSession }
 const app = express();
 app.disable('x-powered-by');
 
-// --- Security & CORS ---
 const ALLOWED_ORIGINS = process.env.ALLOWED_ORIGINS
     ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
     : null;
@@ -48,14 +47,21 @@ app.use((req, res, next) => {
     next();
 });
 
-const publicDir = path.join(__dirname, 'public');
-const htmlDir = path.join(publicDir, 'html');
+const publicDir = __dirname;
+const htmlDir = __dirname;
 
-app.use('/css', express.static(path.join(publicDir, 'css'), { maxAge: 0 }));
-app.use('/js', express.static(path.join(publicDir, 'js'), { maxAge: 0 }));
-app.use('/images', express.static(path.join(publicDir, 'images'), { maxAge: '7d' }));
-app.use('/uploads', express.static(path.join(publicDir, 'uploads'), { maxAge: '7d' }));
-app.use(express.static(publicDir, { maxAge: 0 }));
+app.use('/css', express.static(path.join(__dirname, 'css'), { maxAge: 0 }));
+app.use('/js', express.static(path.join(__dirname, 'js'), { maxAge: 0 }));
+app.use('/images', express.static(path.join(__dirname, 'images'), { maxAge: '7d' }));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'), { maxAge: '7d' }));
+
+for (const asset of ['favicon.png', 'logo.png', 'robots.txt', 'sitemap.xml']) {
+    app.get('/' + asset, (req, res) => {
+        const fp = path.join(__dirname, asset);
+        if (fs.existsSync(fp)) return res.sendFile(fp);
+        return res.status(404).end();
+    });
+}
 
 app.get('/styles.css', (req, res) => res.redirect(301, '/css/styles.css'));
 app.get('/script.js', (req, res) => res.redirect(301, '/js/script.js'));
@@ -63,13 +69,11 @@ app.get('/cart.js', (req, res) => res.redirect(301, '/js/cart.js'));
 app.get('/category-template.js', (req, res) => res.redirect(301, '/js/category-template.js'));
 app.get('/verify_otp.js', (req, res) => res.redirect(301, '/js/verify_otp.js'));
 
-// JWT Secret
 const ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET || crypto
     .createHash('sha256')
     .update('rayanap-local-secret-' + __dirname)
     .digest('hex');
 
-// --- Simple In-Memory Rate Limiter ---
 function createRateLimiter({ windowMs, max, message }) {
     const hits = new Map();
     setInterval(() => {
@@ -116,7 +120,6 @@ const otpLimiter = createRateLimiter({
     message: 'تعداد درخواست‌های کد پیامکی بیش از حد مجاز است. لطفاً چند دقیقه دیگر تلاش کنید.'
 });
 
-// --- DB Promise Helpers ---
 function execSql(sql) {
     return new Promise((resolve, reject) => {
         db.exec(sql, (err) => (err ? reject(err) : resolve()));
@@ -144,7 +147,6 @@ function dbAll(sql, params = []) {
     });
 }
 
-// --- Slug Helpers ---
 const PERSIAN_MAP = {
     'آ': 'a', 'ا': 'a', 'أ': 'a', 'إ': 'e', 'ب': 'b', 'پ': 'p', 'ت': 't', 'ث': 's',
     'ج': 'j', 'چ': 'ch', 'ح': 'h', 'خ': 'kh', 'د': 'd', 'ذ': 'z', 'ر': 'r', 'ز': 'z',
@@ -193,7 +195,6 @@ async function ensureUniqueSubcategorySlug(categoryId, baseSlug, excludeId = nul
     }
 }
 
-// --- Password Helpers (bcrypt + seamless legacy migration) ---
 function isBcryptHash(value) {
     return typeof value === 'string' && /^\$2[aby]\$\d{2}\$/.test(value);
 }
@@ -203,7 +204,7 @@ async function verifyAndUpgradePassword(plainPassword, storedPassword, table, us
     if (isBcryptHash(storedPassword)) {
         return bcrypt.compare(plainPassword, storedPassword);
     }
-    // Legacy plaintext match -> upgrade immediately to bcrypt
+
     if (storedPassword === plainPassword) {
         try {
             const hashed = await bcrypt.hash(plainPassword, 10);
@@ -216,7 +217,6 @@ async function verifyAndUpgradePassword(plainPassword, storedPassword, table, us
     return false;
 }
 
-// --- Multer Upload Configurations with Strict Validation ---
 const ALLOWED_IMAGE_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif']);
 const ALLOWED_VIDEO_EXT = new Set(['.mp4', '.webm', '.mov', '.ogg', '.m4v']);
 
@@ -322,7 +322,6 @@ function safeUnlinkPublicFile(webPath) {
     }
 }
 
-// --- Authentication & Authorization Middleware ---
 async function resolveUserFromToken(token) {
     if (!token) return null;
     try {
@@ -446,19 +445,11 @@ async function attachMediaToProducts(products) {
     });
 }
 
-// =========================================================
-// CAPTCHA ENDPOINT
-// =========================================================
 app.get('/api/captcha', captchaLimiter, (req, res) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     res.json(createCaptcha());
 });
 
-// =========================================================
-// AUTHENTICATION & PANELCHI OTP REGISTRATION ENDPOINTS
-// =========================================================
-
-// Step 1 (User): Validate form + Hard CAPTCHA -> Send Panelchi OTP SMS
 app.post('/api/register/request-otp', authLimiter, otpLimiter, async (req, res) => {
     try {
         const { firstname, lastname, phone, username, password, confirm_password, email, captchaId, captchaAnswer } = req.body || {};
@@ -546,7 +537,6 @@ app.post('/api/register/request-otp', authLimiter, otpLimiter, async (req, res) 
     }
 });
 
-// Direct register blocked without OTP verification
 app.post('/api/register', authLimiter, (req, res) => {
     return res.status(400).json({ error: 'ثبت‌نام کاربران فقط از طریق تایید کد پیامکی (OTP) انجام می‌شود.' });
 });
@@ -566,7 +556,6 @@ app.post('/api/login', authLimiter, async (req, res) => {
             return res.status(400).json({ error: 'نام کاربری و رمز عبور الزامی است.' });
         }
 
-        // 1. Check regular users & admins
         const user = await dbGet(
             'SELECT * FROM users WHERE lower(username) = lower(?) OR phone = ? OR lower(email) = lower(?)',
             [identifier, identifier, identifier]
@@ -593,7 +582,6 @@ app.post('/api/login', authLimiter, async (req, res) => {
             });
         }
 
-        // 2. Also allow verified co-workers to log in smoothly from main login page
         const cw = await dbGet(
             'SELECT * FROM co_workers WHERE lower(username) = lower(?) OR phone = ? OR lower(email) = lower(?)',
             [identifier, identifier, identifier]
@@ -630,7 +618,6 @@ app.post('/api/login', authLimiter, async (req, res) => {
     }
 });
 
-// Step 1 (Co-worker): Validate form + Hard CAPTCHA -> Send Panelchi OTP SMS
 app.post('/api/register-co-worker/request-otp', authLimiter, otpLimiter, async (req, res) => {
     try {
         const { username, firstname, lastname, email, company_address, phone, password, password_repeat, captchaId, captchaAnswer } = req.body || {};
@@ -713,12 +700,10 @@ app.post('/api/register-co-worker/request-otp', authLimiter, otpLimiter, async (
     }
 });
 
-// Direct coworker register blocked without OTP verification
 app.post('/api/register-co-worker', authLimiter, (req, res) => {
     return res.status(400).json({ message: 'ثبت‌نام همکاران فقط پس از تایید کد پیامکی (OTP) انجام می‌شود.' });
 });
 
-// Step 2 (Shared): Resend OTP via Panelchi
 app.post('/api/otp/resend', otpLimiter, async (req, res) => {
     try {
         const { otpToken } = req.body || {};
@@ -750,7 +735,6 @@ app.post('/api/otp/resend', otpLimiter, async (req, res) => {
     }
 });
 
-// Step 3 (Shared): Verify OTP & Finalize User or Co-worker Account Creation
 app.post('/api/otp/verify', authLimiter, async (req, res) => {
     try {
         const { otpToken, code } = req.body || {};
@@ -786,7 +770,6 @@ app.post('/api/otp/verify', authLimiter, async (req, res) => {
             });
         }
 
-        // Regular user
         const existingUser = await dbGet(
             'SELECT id FROM users WHERE lower(username) = lower(?) OR phone = ?',
             [u.username, u.phone]
@@ -825,7 +808,6 @@ app.post('/api/login-co-worker', authLimiter, async (req, res) => {
             return res.status(400).json({ message: 'نام کاربری و رمز عبور الزامی است.' });
         }
 
-        // 1. Admin check
         const adminUser = await dbGet('SELECT * FROM users WHERE lower(username) = lower(?) AND isAdmin = 1', [identifier]);
         if (adminUser) {
             const valid = await verifyAndUpgradePassword(plainPass, adminUser.password, 'users', adminUser.id);
@@ -844,7 +826,6 @@ app.post('/api/login-co-worker', authLimiter, async (req, res) => {
             }
         }
 
-        // 2. Co-worker check
         const cw = await dbGet(
             'SELECT * FROM co_workers WHERE lower(username) = lower(?) OR lower(email) = lower(?) OR phone = ?',
             [identifier, identifier, identifier]
@@ -882,7 +863,6 @@ app.get('/api/me', authenticateToken, (req, res) => {
     res.json({ user: req.user });
 });
 
-// Secure users list (Admin only, NO password returned)
 app.get('/api/users', authenticateToken, isAdmin, async (req, res) => {
     try {
         const rows = await dbAll(
@@ -907,9 +887,6 @@ app.delete('/api/admin/users/:id', authenticateToken, isAdmin, async (req, res) 
     }
 });
 
-// =========================================================
-// ADMIN STATS & CO-WORKERS MANAGEMENT
-// =========================================================
 app.get('/api/admin/stats', authenticateToken, isAdmin, async (req, res) => {
     try {
         const [cats, subcats, prods, pendingCW, verifiedCW, users, services, software] = await Promise.all([
@@ -955,7 +932,6 @@ app.put('/api/admin/coworkers/verify/:id', authenticateToken, isAdmin, async (re
 
         await dbRun('UPDATE co_workers SET verified = 1 WHERE id = ?', [coworker.id]);
 
-        // Send approval pattern SMS via Panelchi
         const smsResult = await sendCoworkerApprovedSms(coworker);
         let msg = 'حساب همکار با موفقیت تایید و فعال شد.';
         if (smsResult.ok) {
@@ -998,9 +974,6 @@ app.delete('/api/admin/coworkers/:id', authenticateToken, isAdmin, async (req, r
     }
 });
 
-// =========================================================
-// DYNAMIC CATEGORIES & SUBCATEGORIES ENDPOINTS
-// =========================================================
 app.get('/api/categories', async (req, res) => {
     try {
         const [categories, subcategories, prodCounts, subCounts] = await Promise.all([
@@ -1182,9 +1155,6 @@ app.delete('/api/admin/subcategories/:id', authenticateToken, isAdmin, async (re
     }
 });
 
-// =========================================================
-// PRODUCTS ENDPOINTS (Multi-image, Optional Video, Co-worker Stock Isolation)
-// =========================================================
 const PRODUCT_SELECT_BASE = `
     SELECT
         p.*,
@@ -1219,7 +1189,6 @@ app.post('/api/admin/products', authenticateToken, isAdmin, (req, res) => {
                 return res.status(400).json({ message: 'نام محصول و قیمت معتبر الزامی است.' });
             }
 
-            // Resolve category
             let category = null;
             if (catIdInput) {
                 category = await dbGet('SELECT * FROM categories WHERE id = ?', [catIdInput]);
@@ -1320,7 +1289,6 @@ app.put('/api/admin/products/:id', authenticateToken, isAdmin, (req, res) => {
                     : Number(req.body.subcategory_id);
             }
 
-            // Remove selected existing images
             if (req.body.remove_image_ids) {
                 let idsToRemove = [];
                 try {
@@ -1337,7 +1305,6 @@ app.put('/api/admin/products/:id', authenticateToken, isAdmin, (req, res) => {
                 }
             }
 
-            // Add any newly uploaded images
             const uploadedImages = [
                 ...((req.files && req.files.images) || []),
                 ...((req.files && req.files.productImage) || [])
@@ -1354,14 +1321,12 @@ app.put('/api/admin/products/:id', authenticateToken, isAdmin, (req, res) => {
                 }
             }
 
-            // Recompute main image_path from product_images
             const firstImg = await dbGet(
                 'SELECT image_path FROM product_images WHERE product_id = ? ORDER BY sort_order ASC, id ASC LIMIT 1',
                 [productId]
             );
             const mainImagePath = firstImg ? firstImg.image_path : null;
 
-            // Handle video update or removal
             let videoPath = existing.video_path;
             const uploadedVideo = req.files && req.files.video && req.files.video[0] ? req.files.video[0] : null;
             if (uploadedVideo) {
@@ -1406,7 +1371,6 @@ app.delete('/api/admin/products/:id', authenticateToken, isAdmin, async (req, re
     }
 });
 
-// Public / Auth-aware Product Queries
 app.get('/api/products', attachOptionalUser, async (req, res) => {
     try {
         const { category, subcategory, q, sort, limit } = req.query;
@@ -1549,9 +1513,6 @@ app.get('/api/products/:id', attachOptionalUser, async (req, res) => {
     }
 });
 
-// =========================================================
-// SERVICES & SOFTWARE & COMPANY PRODUCTS (Admin + Public)
-// =========================================================
 app.post('/api/admin/services', authenticateToken, isAdmin, productMediaUpload.single('serviceImage'), async (req, res) => {
     try {
         const { serviceName, serviceDescription, servicePrice, serviceQuantity } = req.body;
@@ -1761,7 +1722,6 @@ app.put('/api/admin/item/:id', authenticateToken, isAdmin, productMediaUpload.an
     }
 });
 
-// Company products (Admin only)
 app.get('/api/company-products', authenticateToken, isAdmin, async (req, res) => {
     try {
         res.json(await dbAll('SELECT * FROM company_products ORDER BY id DESC'));
@@ -1817,13 +1777,12 @@ app.delete('/api/company-products/:id', authenticateToken, isAdmin, async (req, 
     }
 });
 
-// =========================================================
-// PAGE ROUTES (Including Dynamic Categories & Product Detail)
-// =========================================================
 function sendHtmlIfExists(res, relativePath) {
+    if (!relativePath || !relativePath.toLowerCase().endsWith('.html')) return false;
     const full = path.resolve(htmlDir, relativePath);
     const relCheck = path.relative(htmlDir, full);
     if (relCheck.startsWith('..') || path.isAbsolute(relCheck)) return false;
+    if (/^(node_modules|db|lib|config|SQL|\.git)/i.test(relCheck)) return false;
     if (fs.existsSync(full) && fs.lstatSync(full).isFile()) {
         res.sendFile(full);
         return true;
@@ -1835,16 +1794,15 @@ app.get('/', (req, res) => {
     res.sendFile(path.join(htmlDir, 'index.html'));
 });
 
-// Dynamic category route — works for BOTH seeded and admin-created categories!
 app.get('/category/:slug', (req, res) => {
-    const unified = path.join(htmlDir, 'category.html');
-    if (fs.existsSync(unified)) {
-        return res.sendFile(unified);
-    }
-    res.sendFile(path.join(htmlDir, 'category', 'parts.html'));
+    const cleanSlug = req.params.slug.replace(/\.html$/i, '');
+    const specific = path.join(__dirname, 'category', cleanSlug + '.html');
+    if (fs.existsSync(specific)) return res.sendFile(specific);
+    const fallback = path.join(__dirname, 'category', 'parts.html');
+    if (fs.existsSync(fallback)) return res.sendFile(fallback);
+    return res.sendFile(path.join(htmlDir, 'category.html'));
 });
 
-// Dedicated Digikala-style product page
 app.get(['/product/:id', '/product.html'], (req, res) => {
     res.sendFile(path.join(htmlDir, 'product.html'));
 });
@@ -1859,9 +1817,6 @@ app.get('*', (req, res) => {
     res.sendFile(path.join(htmlDir, 'index.html'));
 });
 
-// =========================================================
-// DATABASE SCHEMA, MIGRATIONS & DEFAULT CATEGORY SEEDING
-// =========================================================
 const SCHEMA_SQL = [
     `PRAGMA foreign_keys = ON`,
     `CREATE TABLE IF NOT EXISTS users (
@@ -2043,7 +1998,6 @@ async function initDatabase() {
         await execSql(sql);
     }
 
-    // Safely migrate users table if email is still NOT NULL (so users can register with phone + username without email)
     const userCols = await dbAll('PRAGMA table_info(users)');
     const emailCol = userCols.find((c) => c.name === 'email');
     if (emailCol && emailCol.notnull === 1) {
@@ -2071,7 +2025,6 @@ async function initDatabase() {
         `);
     }
 
-    // Add missing columns to products table safely
     const prodCols = await dbAll('PRAGMA table_info(products)');
     const prodColNames = new Set(prodCols.map((c) => c.name));
     if (!prodColNames.has('category_id')) {
@@ -2084,13 +2037,11 @@ async function initDatabase() {
         await dbRun('ALTER TABLE products ADD COLUMN video_path TEXT');
     }
 
-    // Add missing column to company_products
     const compCols = await dbAll('PRAGMA table_info(company_products)');
     if (compCols.length && !compCols.some((c) => c.name === 'company')) {
         await dbRun('ALTER TABLE company_products ADD COLUMN company TEXT');
     }
 
-    // Seed default categories if table is empty
     const catCount = await dbGet('SELECT COUNT(*) as cnt FROM categories');
     if (!catCount || catCount.cnt === 0) {
         for (const cat of DEFAULT_CATEGORIES) {
@@ -2109,14 +2060,12 @@ async function initDatabase() {
         console.log('✅ دسته‌بندی‌ها و زیرمجموعه‌های پیش‌فرض ایجاد شدند.');
     }
 
-    // Link any legacy products without category_id to their matching category
     await dbRun(`
         UPDATE products
         SET category_id = (SELECT c.id FROM categories c WHERE c.slug = products.category_slug LIMIT 1)
         WHERE category_id IS NULL
     `);
 
-    // Ensure default Admin exists
     const admin = await dbGet('SELECT id FROM users WHERE username = ?', ['Admin']);
     if (!admin) {
         const defaultAdminPass = process.env.DEFAULT_ADMIN_PASSWORD || 'شیئهد';

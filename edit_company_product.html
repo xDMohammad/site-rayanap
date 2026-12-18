@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ویرایش محصول شرکت - رایاناپ</title>
+    <link rel="stylesheet" href="css/styles.css?v=3">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+body { direction: rtl; }
+        .container { max-width: 800px; margin: 40px auto; padding: 20px; }
+</style>
+</head>
+<body>
+    <div class="container">
+        <form id="edit-product-form" class="form-container" enctype="multipart/form-data">
+            <h2><i class="fas fa-edit"></i> ویرایش محصول شرکت</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="name">نام محصول</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="company">شرکت</label>
+                    <input type="text" id="company" name="company" required>
+                </div>
+                <div class="form-group">
+                    <label for="category">دسته بندی</label>
+                    <select id="category" name="category" required></select>
+                </div>
+                <div class="form-group">
+                    <label for="price">قیمت (تومان)</label>
+                    <input type="number" id="price" name="price" required>
+                </div>
+
+                <div class="image-upload-area">
+                     <div class="image-preview-box">
+                        <img id="image-preview" src="" alt="پیش‌نمایش تصویر">
+                    </div>
+                    <div class="upload-instructions">
+                        <label for="image" class="upload-label">
+                            <i class="fas fa-upload"></i> انتخاب تصویر جدید
+                        </label>
+                        <input type="file" id="image" name="image" accept="image/*">
+                        <p style="font-size: 0.8rem; color: #6b7280; margin-top: 8px;">در صورت عدم انتخاب، تصویر قبلی باقی می‌ماند.</p>
+                    </div>
+                </div>
+                <input type="hidden" id="image_path" name="image_path">
+
+                <div id="form-message"></div>
+
+                <div class="form-actions">
+                    <a href="company_products_list.html" class="btn btn-secondary">بازگشت</a>
+                    <button type="submit" class="btn btn-submit">ذخیره تغییرات</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+document.addEventListener('DOMContentLoaded', async () => {
+            const token = localStorage.getItem('rayan_app_token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const productId = new URLSearchParams(window.location.search).get('id');
+            if (!productId) {
+                alert('شناسه محصول یافت نشد!');
+                window.location.href = 'company_products_list.html';
+                return;
+            }
+
+            const categorySelect = document.getElementById('category');
+            const nameInput = document.getElementById('name');
+            const priceInput = document.getElementById('price');
+            const companyInput = document.getElementById('company');
+            const imagePreview = document.getElementById('image-preview');
+            const imagePathInput = document.getElementById('image_path');
+            const formMessage = document.getElementById('form-message');
+            const imageInput = document.getElementById('image');
+
+
+            try {
+
+                const categories = ['لپ تاپ', 'مانیتور', 'قطعات', 'لوازم جانبی', 'نرم افزار', 'تجهیزات شبکه', 'ماشین های اداری', 'کیس اسمبل شده', 'مینی پی‌سی', 'آل این وان'];
+                categories.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat;
+                    option.textContent = cat;
+                    categorySelect.appendChild(option);
+                });
+
+
+                const prodRes = await fetch(`/api/company-products/${productId}`, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                if (!prodRes.ok) {
+                    throw new Error('محصول یافت نشد.');
+                }
+                const product = await prodRes.json();
+
+                nameInput.value = product.name;
+                priceInput.value = product.price;
+                companyInput.value = product.company;
+                categorySelect.value = product.category;
+                imagePathInput.value = product.image_path;
+
+                if (product.image_path) {
+                    imagePreview.src = product.image_path;
+                    imagePreview.style.display = 'block';
+                }
+
+            } catch (err) {
+                console.error('Failed to load data', err);
+                formMessage.textContent = 'خطا در بارگذاری اطلاعات محصول';
+                formMessage.className = 'error';
+            }
+
+
+            imageInput.addEventListener('change', () => {
+                const file = imageInput.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        imagePreview.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+
+            document.getElementById('edit-product-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                formMessage.textContent = '';
+                formMessage.className = '';
+
+                const formData = new FormData();
+                formData.append('name', nameInput.value);
+                formData.append('price', priceInput.value);
+                formData.append('category', categorySelect.value);
+                formData.append('company', companyInput.value);
+
+                const imageFile = document.getElementById('image').files[0];
+                if (imageFile) {
+                    formData.append('image', imageFile);
+                } else {
+
+                    formData.append('image_path', imagePathInput.value);
+                }
+
+                try {
+                    const res = await fetch(`/api/company-products/${productId}`, {
+                        method: 'PUT',
+                        headers: { 'Authorization': 'Bearer ' + token },
+                        body: formData
+                    });
+
+                    if (!res.ok) {
+                        const errorData = await res.json();
+                        throw new Error(errorData.error || 'خطا در بروزرسانی محصول');
+                    }
+
+                    formMessage.textContent = 'محصول با موفقیت بروزرسانی شد!';
+                    formMessage.className = 'success';
+
+                    setTimeout(() => {
+                        window.location.href = 'company_products_list.html';
+                    }, 1500);
+
+                } catch (err) {
+                    console.error('Failed to update product', err);
+                    formMessage.textContent = err.message;
+                    formMessage.className = 'error';
+                }
+            });
+        });
+</script>
+</body>
+</html>

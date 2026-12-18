@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فروشگاه رایاناپ | همه محصولات و دسته‌بندی‌ها</title>
+    <meta name="description" content="فروشگاه رایاناپ: لپ‌تاپ، قطعات سخت‌افزار، مانیتور، لوازم جانبی، تجهیزات شبکه و نرم‌افزار با قیمت روز و ارسال سریع.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://rayanap.com/rayanapp.html">
+    <link rel="icon" href="favicon.png" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css?v=3">
+</head>
+<body data-page="app">
+    <div id="site-header"></div>
+
+    <main id="main-content" class="category-page-main">
+        <header class="category-hero-glass">
+            <div>
+                <h1><i class="fas fa-store"></i> <span>فروشگاه رایاناپ</span></h1>
+                <p style="color:var(--text-muted);font-size:13.5px;margin-top:4px">فیلتر سریع بر اساس دسته‌بندی، زیرمجموعه و قیمت</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <span id="store-count-pill" class="tag-chip" style="padding:7px 14px;font-size:12.5px">همه کالاها</span>
+                <select id="store-sort-select" class="sort-select-glass" aria-label="مرتب‌سازی">
+                    <option value="newest">جدیدترین</option>
+                    <option value="price_asc">ارزان‌ترین</option>
+                    <option value="price_desc">گران‌ترین</option>
+                </select>
+            </div>
+        </header>
+
+        <div class="category-toolbar">
+            <div class="subcategory-pills" id="store-category-pills"></div>
+        </div>
+
+        <div class="loader-container" id="store-loader"><div class="loader"></div></div>
+        <section id="store-products-grid" class="products-grid" style="display:none"></section>
+        <div id="store-empty" class="wishlist-empty" style="display:none">
+            <i class="fas fa-box-open" style="font-size:40px;color:var(--primary);margin-bottom:10px"></i>
+            <h2>محصولی برای نمایش وجود ندارد</h2>
+            <p style="color:var(--text-muted)">به زودی محصولات جدید در این دسته‌بندی اضافه خواهند شد.</p>
+        </div>
+    </main>
+
+    <div id="site-footer"></div>
+    <script src="js/layout.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+document.addEventListener('DOMContentLoaded', async () => {
+            await window.checkAuthStatus();
+            const categories = await window.getSiteCategories();
+            const pillsEl = document.getElementById('store-category-pills');
+            const grid = document.getElementById('store-products-grid');
+            const loader = document.getElementById('store-loader');
+            const emptyBox = document.getElementById('store-empty');
+            const countPill = document.getElementById('store-count-pill');
+            const sortSel = document.getElementById('store-sort-select');
+
+            let activeCat = '';
+            let activeSort = 'newest';
+            const esc = window.escapeHtml;
+
+            function renderCatPills() {
+                pillsEl.innerHTML = `<button type="button" class="sub-filter-pill${!activeCat ? ' active' : ''}" data-cat="">همه محصولات</button>` +
+                    categories.map((c) => `
+                        <button type="button" class="sub-filter-pill${activeCat === c.slug ? ' active' : ''}" data-cat="${esc(c.slug)}">
+                            <i class="fas ${esc(c.icon || 'fa-layer-group')}" style="margin-left:5px"></i>${esc(c.name)}
+                        </button>
+                    `).join('');
+
+                pillsEl.querySelectorAll('.sub-filter-pill').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        activeCat = btn.getAttribute('data-cat') || '';
+                        renderCatPills();
+                        loadStoreProducts();
+                    });
+                });
+            }
+
+            async function loadStoreProducts() {
+                loader.style.display = 'block';
+                grid.style.display = 'none';
+                emptyBox.style.display = 'none';
+                try {
+                    const qs = new URLSearchParams({ sort: activeSort, limit: '60' });
+                    if (activeCat) qs.set('category', activeCat);
+                    const res = await window.authFetch('/api/products?' + qs.toString());
+                    const items = await res.json();
+                    loader.style.display = 'none';
+                    countPill.textContent = `${new Intl.NumberFormat('fa-IR').format(items.length || 0)} کالا`;
+                    if (Array.isArray(items) && items.length) {
+                        grid.innerHTML = items.map((p, i) => window.renderProductCard(p, i)).join('');
+                        grid.style.display = 'grid';
+                    } else {
+                        emptyBox.style.display = 'block';
+                    }
+                } catch {
+                    loader.style.display = 'none';
+                    emptyBox.style.display = 'block';
+                }
+            }
+
+            sortSel.addEventListener('change', (e) => {
+                activeSort = e.target.value;
+                loadStoreProducts();
+            });
+
+            renderCatPills();
+            loadStoreProducts();
+        });
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دسته‌بندی محصولات | رایاناپ</title>
+    <meta name="description" content="خرید قطعات کامپیوتر، لپ‌تاپ، مانیتور و تجهیزات دیجیتال با ضمانت اصالت کالا از فروشگاه رایاناپ.">
+    <meta name="robots" content="index, follow">
+    <link rel="icon" href="../favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../css/styles.css?v=3">
+</head>
+<body data-page="app">
+    <div id="site-header"></div>
+    <main id="main-content" class="category-page-main">
+        <nav class="breadcrumb" aria-label="مسیر صفحه">
+            <a href="../index.html">خانه</a>
+            <i class="fas fa-chevron-left sep"></i>
+            <a href="../rayanapp.html">فروشگاه</a>
+            <i class="fas fa-chevron-left sep"></i>
+            <span id="breadcrumb-category">دسته‌بندی</span>
+        </nav>
+        <header class="category-hero-glass">
+            <div>
+                <h1 id="category-title"><i class="fas fa-layer-group"></i> <span>دسته‌بندی</span></h1>
+                <p id="category-subtitle" style="color:var(--text-muted);font-size:13.5px;margin-top:4px">مشاهده محصولات با ضمانت اصالت و ارسال سریع</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+                <span id="category-count-pill" class="tag-chip" style="padding:7px 14px;font-size:12.5px">در حال بررسی...</span>
+                <select id="category-sort-select" class="sort-select-glass" aria-label="مرتب‌سازی">
+                    <option value="newest">جدیدترین</option>
+                    <option value="price_asc">ارزان‌ترین</option>
+                    <option value="price_desc">گران‌ترین</option>
+                </select>
+            </div>
+        </header>
+        <div class="category-toolbar">
+            <div class="subcategory-pills" id="subcategory-pills"></div>
+        </div>
+        <div class="loader-container" id="loader"><div class="loader" role="status" aria-label="در حال بارگذاری"></div></div>
+        <section id="product-list-container" class="products-grid" style="display:none"></section>
+        <div id="no-products-message" class="wishlist-empty" style="display:none">
+            <i class="fas fa-box-open" style="font-size:40px;color:var(--primary);margin-bottom:10px"></i>
+            <h2 style="margin-bottom:6px">محصولی در این بخش ثبت نشده است</h2>
+            <p style="color:var(--text-muted)">می‌توانید سایر زیرمجموعه‌ها یا دسته‌بندی‌های فروشگاه را بررسی کنید.</p>
+        </div>
+    </main>
+    <div id="site-footer"></div>
+    <script src="../js/layout.js"></script>
+    <script src="../js/script.js"></script>
+    <script src="../js/category-template.js"></script>
+</body>
+</html>
