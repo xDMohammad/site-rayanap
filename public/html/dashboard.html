@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>داشبورد | رایاناپ</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="/favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="app">
+    <div id="site-header"></div>
+    <main id="main-content">
+        <div class="dashboard-container">
+            <h1>داشبورد کاربر</h1>
+            <div class="dashboard-info" id="dashboardInfo">در حال بارگذاری اطلاعات...</div>
+            <a href="/" class="back-link">بازگشت به صفحه اصلی</a>
+        </div>
+    </main>
+    <div id="site-footer"></div>
+    <script src="/js/layout.js"></script>
+    <script src="/js/script.js"></script>
+    <script>
+    async function loadDashboard() {
+        const info = document.getElementById('dashboardInfo');
+        const token = localStorage.getItem('rayan_app_token') || localStorage.getItem('rayan_mehr_token');
+        try {
+            const res = await fetch('/api/me', { headers: token ? { Authorization: 'Bearer ' + token } : {} });
+            if (res.ok) {
+                const data = await res.json();
+                info.innerHTML = `خوش آمدید <b>${data.user.firstname || data.user.username}</b>!`;
+            } else {
+                window.location.href = '/login.html';
+            }
+        } catch (e) {
+            info.innerHTML = 'خطا در دریافت اطلاعات.';
+        }
+    }
+    loadDashboard();
+    </script>
+</body>
+</html>

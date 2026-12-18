@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>افزودن محصول شرکت</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container" style="max-width:500px;margin:40px auto;background:#fff;padding:32px 24px;border-radius:18px;box-shadow:0 8px 32px rgba(49,130,206,0.08);">
+        <h2 style="text-align:center;color:#225ea8;margin-bottom:24px;">افزودن محصول شرکت</h2>
+        <form id="add-company-product-form" class="admin-form" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="companyProductName">نام محصول</label>
+                <input type="text" id="companyProductName" name="companyProductName" required>
+            </div>
+            <div class="form-group">
+                <label for="companyProductPrice">قیمت محصول (تومان)</label>
+                <input type="number" id="companyProductPrice" name="companyProductPrice" required>
+            </div>
+            <div class="form-group">
+                <label for="companyProductCategory">دسته‌بندی</label>
+                <select id="companyProductCategory" name="companyProductCategory" required>
+                    <option value="">انتخاب دسته‌بندی</option>
+                    <option value="لپ تاپ">لپ تاپ</option>
+                    <option value="مانیتور">مانیتور</option>
+                    <option value="قطعات">قطعات</option>
+                    <option value="لوازم جانبی">لوازم جانبی</option>
+                    <option value="نرم افزار">نرم افزار</option>
+                    <option value="تجهیزات شبکه">تجهیزات شبکه</option>
+                    <option value="ماشین های اداری">ماشین های اداری</option>
+                    <option value="کیس اسمبل شده">کیس اسمبل شده</option>
+                    <option value="مینی پی‌سی">مینی پی‌سی</option>
+                    <option value="آل این وان">آل این وان</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="companyProductLogo">انتخاب لوگو</label>
+                <input type="file" id="companyProductLogo" name="companyProductLogo" accept="image/*">
+            </div>
+            <div class="form-actions" style="text-align:center;">
+                <button type="submit" class="btn-success">اتمام و ذخیره</button>
+            </div>
+            <div id="company-product-form-message" style="margin-top:16px;text-align:center;"></div>
+        </form>
+        <button onclick="window.location.href='admin-dashboard.html'" class="btn-secondary" style="margin-top:24px;width:100%;">بازگشت به داشبورد</button>
+        <div class="footer-bottom">
+            <p>&copy; ۱۴۰۳ رایان مهر پرنیان. تمامی حقوق محفوظ است.</p>
+            <p style="margin-top: 0.5rem; font-size: 0.8rem; color: #9ca3af;">طراحی شده توسط محمد علی یوسفیان نربین</p>
+        </div>
+    </div>
+    <script>
+    document.getElementById('add-company-product-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const name = document.getElementById('companyProductName').value;
+        const price = document.getElementById('companyProductPrice').value;
+        const category = document.getElementById('companyProductCategory').value;
+        const logo = document.getElementById('companyProductLogo').files[0];
+        const messageDiv = document.getElementById('company-product-form-message');
+        messageDiv.textContent = '';
+        const formData = new FormData();
+        formData.append('name', name);
+        formData.append('price', price);
+        formData.append('category', category);
+        formData.append('company', 'رایان اپ');
+        if (logo) formData.append('image', logo);
+        try {
+            const token = localStorage.getItem('rayan_app_token');
+            const res = await fetch('/api/company-products', {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + token },
+                body: formData
+            });
+            if (!res.ok) throw new Error('خطا در افزودن محصول شرکت');
+            messageDiv.style.color = 'green';
+            messageDiv.textContent = 'محصول شرکت با موفقیت اضافه شد!';
+            document.getElementById('add-company-product-form').reset();
+        } catch (err) {
+            messageDiv.style.color = 'red';
+            messageDiv.textContent = err.message;
+        }
+    });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,17 @@
+{
+  "name": "GitLaunch Cloud Server",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "forwardPorts": [
+    3000
+  ],
+  "portsAttributes": {
+    "3000": {
+      "label": "App Server",
+      "onAutoForward": "openPreview",
+      "visibility": "public"
+    }
+  },
+  "postCreateCommand": "npm install",
+  "postAttachCommand": "nohup bash -lc 'npm run start' > /tmp/gitlaunch-server.log 2>&1 &",
+  "waitFor": "postCreateCommand"
+}

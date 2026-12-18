@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="fa-IR" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>داشبورد ادمین | رایاناپ</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="/favicon.png">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body class="admin-page">
+    <header>
+        <nav class="glass-nav">
+            <div class="logo-container">
+                <img src="/images/logo.png" alt="Rayan Mehr Parnian Logo" class="logo">
+                <h1>رایان مهر پرنیان</h1>
+            </div>
+            <div class="nav-links">
+                <a href="/">صفحه اصلی</a>
+                <a href="/rayanapp.html">رایاناپ</a>
+                <a href="/warranty.html">استعلام گارانتی</a>
+            </div>
+             <div class="top-section-widgets">
+                <div class="user-account-widget">
+                    <i class="fas fa-user-circle"></i>
+                    <div class="user-dropdown-menu">
+                         <!-- Content will be loaded by JS -->
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="admin-dashboard-main">
+        <div class="dashboard-menu">
+            <h2>منوی مدیریت</h2>
+            <a href="add_company_product.html" class="dashboard-link">افزودن محصول شرکت</a>
+            <a href="company_products_list.html" class="dashboard-link">لیست محصولات شرکت</a>
+            <a href="manage_coworkers.html" class="dashboard-link">مدیریت همکاران</a>
+        </div>
+        <section class="admin-section">
+            <div class="collapsible-header" id="coworkers-toggle" style="position: relative;">
+                <h2>مدیریت همکاران</h2>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="collapsible-content" id="coworkers-content">
+                <p>در این بخش می‌توانید لیست همکاران ثبت‌نام شده را مشاهده و وضعیت تایید آن‌ها را مدیریت کنید.</p>
+                <div class="table-container">
+                    <table id="coworkers-table">
+                        <thead>
+                            <tr>
+                                <th>نام کاربری</th>
+                                <th>نام</th>
+                                <th>ایمیل</th>
+                                <th>شرکت</th>
+                                <th>تلفن</th>
+                                <th>وضعیت</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Product Management Section -->
+        <section class="admin-section">
+            <div class="collapsible-header" id="products-toggle" style="position: relative;">
+                <h2>مدیریت محصولات</h2>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="collapsible-content" id="products-content">
+                <button id="show-add-product-form-btn" class="btn-primary">افزودن محصول جدید</button>
+                <form id="add-product-form" class="admin-form hidden">
+                    <h3>فرم افزودن محصول</h3>
+                    <div class="form-group">
+                        <label for="productName">نام محصول</label>
+                        <input type="text" id="productName" name="productName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productDescription">توضیحات محصول</label>
+                        <textarea id="productDescription" name="productDescription" rows="4"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="productImage">عکس محصول</label>
+                        <input type="file" id="productImage" name="productImage" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label for="productPrice">قیمت محصول (تومان)</label>
+                        <input type="number" id="productPrice" name="productPrice" required>
+                    </div>
+                    <div class="form-group">
+                        <label>دسته بندی</label>
+                        <div class="custom-select-wrapper">
+                            <div class="custom-select">
+                                <div class="custom-select-trigger"><span>انتخاب دسته بندی</span><i class="fas fa-angle-down"></i></div>
+                                <div class="custom-options">
+                                    <span class="custom-option" data-value="laptop">لپ تاپ</span>
+                                    <span class="custom-option" data-value="monitor">مانیتور</span>
+                                    <span class="custom-option" data-value="parts">قطعات</span>
+                                    <span class="custom-option" data-value="accessories">لوازم جانبی</span>
+                                    <span class="custom-option" data-value="software">نرم افزار</span>
+                                    <span class="custom-option" data-value="network-equipment">تجهیزات شبکه</span>
+                                    <span class="custom-option" data-value="office-machines">ماشین های اداری</span>
+                                    <span class="custom-option" data-value="assembled-cases">کیس های اسمبل شده</span>
+                                    <span class="custom-option" data-value="mini-pc">مینی کیس</span>
+                                    <span class="custom-option" data-value="all-in-one">All in One</span>
+                                </div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="productCategory" name="productCategory">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-success">اتمام و ذخیره</button>
+                        <button type="button" id="cancel-add-product" class="btn-danger">انصراف</button>
+                    </div>
+                     <div id="product-form-message"></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Co-worker Services Management Section -->
+        <section class="admin-section">
+            <div class="collapsible-header" id="services-toggle" style="position: relative;">
+                <h2>مدیریت خدمات همکاری</h2>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="collapsible-content" id="services-content">
+                <form id="add-service-form" class="admin-form">
+                    <h3>فرم افزودن خدمات همکاری</h3>
+                    <div class="form-group">
+                        <label for="serviceName">نام محصول/خدمت</label>
+                        <input type="text" id="serviceName" name="serviceName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="serviceDescription">توضیحات</label>
+                        <textarea id="serviceDescription" name="serviceDescription" rows="4"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="serviceImage">عکس محصول</label>
+                        <input type="file" id="serviceImage" name="serviceImage" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label for="servicePrice">قیمت (تومان)</label>
+                        <input type="number" id="servicePrice" name="servicePrice" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="serviceQuantity">تعداد موجود</label>
+                        <input type="number" id="serviceQuantity" name="serviceQuantity" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-success">افزودن خدمت</button>
+                    </div>
+                    <div id="service-form-message"></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Software Management Section -->
+        <section class="admin-section">
+            <div class="collapsible-header" id="software-toggle" style="position: relative;">
+                <h2>مدیریت نرم افزار</h2>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="collapsible-content" id="software-content">
+                <form id="add-software-form" class="admin-form">
+                    <h3>فرم افزودن نرم افزار</h3>
+                    <div class="form-group">
+                        <label for="softwareName">نام نرم افزار</label>
+                        <input type="text" id="softwareName" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="softwareDescription">توضیحات</label>
+                        <textarea id="softwareDescription" name="description" rows="4"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="softwareImage">عکس نرم افزار (لوگو)</label>
+                        <input type="file" id="softwareImage" name="image" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label for="softwareFile">فایل نرم افزار (برای آپلود)</label>
+                        <input type="file" id="softwareFile" name="software" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-success">افزودن نرم افزار</button>
+                    </div>
+                    <div id="software-form-message"></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Manage All Items Section -->
+        <section class="admin-section">
+            <div class="collapsible-header" id="manage-items-toggle" style="position: relative;">
+                <h2>مدیریت کلی محصولات و خدمات</h2>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="collapsible-content" id="manage-items-content">
+                <div class="table-container">
+                    <table id="all-items-table">
+                        <thead>
+                            <tr>
+                                <th>نام</th>
+                                <th>نوع</th>
+                                <th>قیمت</th>
+                                <th>تعداد/موجودی</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- All items will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="admin-section">
+            <div class="collapsible-header" id="company-products-toggle" style="position: relative;">
+                <h2>محصولات شرکت</h2>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="collapsible-content" id="company-products-content" style="max-height:0;overflow:hidden;transition:max-height 0.4s cubic-bezier(0.4,0,0.2,1);">
+                <form id="add-company-product-form" class="admin-form" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="companyProductName">نام محصول</label>
+                        <input type="text" id="companyProductName" name="companyProductName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="companyProductPrice">قیمت محصول (تومان)</label>
+                        <input type="number" id="companyProductPrice" name="companyProductPrice" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="companyProductCategory">دسته‌بندی</label>
+                        <select id="companyProductCategory" name="companyProductCategory" required>
+                            <option value="">انتخاب دسته‌بندی</option>
+                            <option value="لپ تاپ">لپ تاپ</option>
+                            <option value="مانیتور">مانیتور</option>
+                            <option value="قطعات">قطعات</option>
+                            <option value="لوازم جانبی">لوازم جانبی</option>
+                            <option value="نرم افزار">نرم افزار</option>
+                            <option value="تجهیزات شبکه">تجهیزات شبکه</option>
+                            <option value="ماشین های اداری">ماشین های اداری</option>
+                            <option value="کیس اسمبل شده">کیس اسمبل شده</option>
+                            <option value="مینی پی‌سی">مینی پی‌سی</option>
+                            <option value="آل این وان">آل این وان</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="companyProductLogo">انتخاب لوگو</label>
+                        <input type="file" id="companyProductLogo" name="companyProductLogo" accept="image/*">
+                    </div>
+                    <div class="form-actions" style="text-align:center;">
+                        <button type="submit" class="btn-success">اتمام و ذخیره</button>
+                    </div>
+                    <div id="company-product-form-message" style="margin-top:16px;text-align:center;"></div>
+                </form>
+                <button id="go-to-company-products-list" class="btn-primary" style="margin:24px auto 0;display:block;">مشاهده محصولات شرکت</button>
+                <div id="company-products-list-table-container" style="margin-top:32px;"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-section about">
+                <h3>درباره ما</h3>
+                <p>رایان مهر پرنیان، پیشرو در ارائه جدیدترین محصولات و خدمات در حوزه تکنولوژی و IT.</p>
+            </div>
+            <div class="footer-section links">
+                <h3>لینک‌های مفید</h3>
+                <ul>
+                    <li><a href="/">صفحه اصلی</a></li>
+                    <li><a href="/rayanapp.html">رایاناپ</a></li>
+                    <li><a href="/warranty.html">استعلام گارانتی</a></li>
+                </ul>
+            </div>
+            <div class="footer-section social">
+                <h3>ما را دنبال کنید</h3>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-telegram"></i></a>
+                <a href="#"><i class="fab fa-whatsapp"></i></a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 1403 | تمامی حقوق برای رایان مهر پرنیان محفوظ است.</p>
+            <p style="margin-top: 0.5rem; font-size: 0.8rem; color: #9ca3af;">طراحی شده توسط محمد علی یوسفیان نربین</p>
+        </div>
+    </footer>
+
+    <script src="/js/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            const tokenKey = 'rayan_app_token'; // Use the correct token key
+            // This function handles user menu and returns user data if logged in
+            const user = await window.checkAuthStatus('app');
+
+            // Redirect if not logged in or not an admin
+            if (!user || !user.isAdmin) {
+                alert('شما دسترسی به این بخش را ندارید.');
+                window.location.href = '/rayanapp.html';
+                return;
+            }
+
+            const token = localStorage.getItem(tokenKey);
+
+            // --- Accordion Logic ---
+            const toggleButton = document.getElementById('coworkers-toggle');
+            const content = document.getElementById('coworkers-content');
+
+            if (toggleButton && content) {
+                toggleButton.addEventListener('click', () => {
+                    toggleButton.classList.toggle('active');
+                    if (content.style.maxHeight) {
+                        content.style.maxHeight = null;
+                    } else {
+                        // Set a specific max-height to trigger the transition
+                        content.style.maxHeight = content.scrollHeight + "px";
+                    }
+                });
+            }
+            // --- End Accordion Logic ---
+
+            try {
+                const response = await fetch('/api/admin/coworkers', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) {
+                    throw new Error('خطا در دریافت اطلاعات همکاران');
+                }
+
+                const coworkers = await response.json();
+                const tableBody = document.querySelector('#coworkers-table tbody');
+                tableBody.innerHTML = '';
+
+                coworkers.forEach(cw => {
+                    const row = document.createElement('tr');
+                    const fullName = `${cw.firstname || ''} ${cw.lastname || ''}`.trim();
+                    row.innerHTML = `
+                        <td>${cw.username}</td>
+                        <td>${fullName || 'N/A'}</td>
+                        <td>${cw.email}</td>
+                        <td>${cw.company_address}</td>
+                        <td>${cw.phone}</td>
+                        <td>${cw.verified ? '<span class="status-verified">تایید شده</span>' : '<span class="status-pending">در انتظار تایید</span>'}</td>
+                        <td>
+                            ${!cw.verified ? `<button class="verify-btn" data-id="${cw.id}">تایید کن</button>` : '<span>-</span>'}
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+
+                document.querySelectorAll('.verify-btn').forEach(button => {
+                    button.addEventListener('click', async (e) => {
+                        const coworkerId = e.target.getAttribute('data-id');
+                        try {
+                            const verifyResponse = await fetch(`/api/admin/coworkers/verify/${coworkerId}`, {
+                                method: 'PUT',
+                                headers: { 'Authorization': `Bearer ${token}` }
+                            });
+                            if (verifyResponse.ok) {
+                                alert('همکار با موفقیت تایید شد.');
+                                location.reload();
+                            } else {
+                                throw new Error('خطا در تایید همکار');
+                            }
+                        } catch (error) {
+                            console.error('Error verifying coworker:', error);
+                            alert('مشکلی در عملیات تایید پیش آمد.');
+                        }
+                    });
+                });
+
+            } catch (error) {
+                console.error('Failed to fetch coworkers:', error);
+                alert(error.message || 'خطا در بارگذاری اطلاعات.');
+            }
+
+            const productsToggle = document.getElementById('products-toggle');
+            const productsContent = document.getElementById('products-content');
+
+            if (productsToggle && productsContent) {
+                productsToggle.addEventListener('click', () => {
+                    productsToggle.classList.toggle('active');
+                    if (productsContent.style.maxHeight) {
+                        productsContent.style.maxHeight = null;
+                    } else {
+                        productsContent.style.maxHeight = productsContent.scrollHeight + "px";
+                    }
+                });
+            }
+
+            // --- Product Form Logic ---
+            const showFormBtn = document.getElementById('show-add-product-form-btn');
+            const addProductForm = document.getElementById('add-product-form');
+            const cancelProductBtn = document.getElementById('cancel-add-product');
+            const productFormMessage = document.getElementById('product-form-message');
+
+            if (showFormBtn) {
+                showFormBtn.addEventListener('click', () => {
+                    addProductForm.classList.remove('hidden');
+                    showFormBtn.classList.add('hidden');
+                    // After showing the form, recalculate the container's max-height
+                    if (productsContent.style.maxHeight) {
+                        productsContent.style.maxHeight = productsContent.scrollHeight + "px";
+                    }
+                });
+            }
+
+            if (cancelProductBtn) {
+                cancelProductBtn.addEventListener('click', () => {
+                    addProductForm.classList.add('hidden');
+                    showFormBtn.classList.remove('hidden');
+                    productFormMessage.textContent = '';
+                    // After hiding the form, recalculate the container's max-height
+                    if (productsContent.style.maxHeight) {
+                        // We need a slight delay for the DOM to update before recalculating
+                        setTimeout(() => {
+                           productsContent.style.maxHeight = productsContent.scrollHeight + "px";
+                        }, 50);
+                    }
+                });
+            }
+
+            addProductForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                productFormMessage.textContent = '';
+                const formData = new FormData(this);
+                // The line below is incorrect and causes the bug. It will be removed.
+                // formData.append('productCategory', document.getElementById('productCategory').value);
+
+                try {
+                    const response = await fetch('/api/admin/products', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}` },
+                        body: formData
+                    });
+
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.message || 'خطا در افزودن محصول');
+
+                    productFormMessage.style.color = 'green';
+                    productFormMessage.textContent = result.message;
+                    addProductForm.reset();
+                    // Reset custom select text
+                    document.querySelector('.custom-select-trigger span').textContent = 'انتخاب دسته بندی';
+                    setTimeout(() => {
+                        addProductForm.classList.add('hidden');
+                        showFormBtn.classList.remove('hidden');
+                        productFormMessage.textContent = '';
+                    }, 2000);
+
+                } catch (error) {
+                    productFormMessage.style.color = 'red';
+                    productFormMessage.textContent = error.message;
+                }
+            });
+
+            // --- Service Form Logic ---
+            const servicesToggle = document.getElementById('services-toggle');
+            const servicesContent = document.getElementById('services-content');
+
+            if (servicesToggle && servicesContent) {
+                servicesToggle.addEventListener('click', () => {
+                    servicesToggle.classList.toggle('active');
+                    if (servicesContent.style.maxHeight) {
+                        servicesContent.style.maxHeight = null;
+                    } else {
+                        servicesContent.style.maxHeight = servicesContent.scrollHeight + "px";
+                    }
+                });
+            }
+
+            const addServiceForm = document.getElementById('add-service-form');
+            const serviceFormMessage = document.getElementById('service-form-message');
+            
+            addServiceForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                serviceFormMessage.textContent = '';
+
+                const formData = new FormData(this);
+
+                try {
+                    const response = await fetch('/api/admin/services', {
+                        method: 'POST',
+                        headers: { 
+                            'Authorization': `Bearer ${token}` 
+                        },
+                        body: formData
+                    });
+
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.message || 'خطا در افزودن خدمت');
+                    
+                    serviceFormMessage.style.color = 'green';
+                    serviceFormMessage.textContent = result.message;
+                    addServiceForm.reset();
+                    
+                } catch (error) {
+                    serviceFormMessage.style.color = 'red';
+                    serviceFormMessage.textContent = error.message;
+                }
+            });
+
+            // --- Software Form Logic ---
+            const softwareToggle = document.getElementById('software-toggle');
+            const softwareContent = document.getElementById('software-content');
+
+            if (softwareToggle && softwareContent) {
+                softwareToggle.addEventListener('click', () => {
+                    softwareToggle.classList.toggle('active');
+                    if (softwareContent.style.maxHeight) {
+                        softwareContent.style.maxHeight = null;
+                    } else {
+                        softwareContent.style.maxHeight = softwareContent.scrollHeight + "px";
+                    }
+                });
+            }
+
+            const addSoftwareForm = document.getElementById('add-software-form');
+            const softwareFormMessage = document.getElementById('software-form-message');
+
+            addSoftwareForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                softwareFormMessage.textContent = '';
+                const formData = new FormData(this);
+
+                try {
+                    const response = await fetch('/api/admin/software', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}` },
+                        body: formData
+                    });
+
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.message || 'خطا در افزودن نرم افزار');
+                    
+                    softwareFormMessage.style.color = 'green';
+                    softwareFormMessage.textContent = result.message;
+                    addSoftwareForm.reset();
+                    
+                } catch (error) {
+                    softwareFormMessage.style.color = 'red';
+                    softwareFormMessage.textContent = error.message;
+                }
+            });
+
+            // --- Manage All Items Logic ---
+            const manageItemsToggle = document.getElementById('manage-items-toggle');
+            const manageItemsContent = document.getElementById('manage-items-content');
+
+            if (manageItemsToggle && manageItemsContent) {
+                manageItemsToggle.addEventListener('click', async () => {
+                    manageItemsToggle.classList.toggle('active');
+                    if (manageItemsContent.style.maxHeight) {
+                        manageItemsContent.style.maxHeight = null;
+                    } else {
+                        // Load content only when opening
+                        await loadAllItems();
+                        manageItemsContent.style.maxHeight = manageItemsContent.scrollHeight + "px";
+                    }
+                });
+            }
+
+            async function loadAllItems() {
+                const tableBody = document.querySelector('#all-items-table tbody');
+                tableBody.innerHTML = '<tr><td colspan="5">در حال بارگذاری...</td></tr>';
+
+                try {
+                    const response = await fetch('/api/admin/all-items', {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    if (!response.ok) throw new Error('Failed to fetch items');
+
+                    const items = await response.json();
+                    tableBody.innerHTML = '';
+
+                    if (items.length === 0) {
+                        tableBody.innerHTML = '<tr><td colspan="5">هیچ موردی برای نمایش وجود ندارد.</td></tr>';
+                        return;
+                    }
+
+                    items.forEach(item => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${item.name}</td>
+                            <td>${item.type === 'product' ? 'محصول فروشگاه' : 'خدمت همکاری'}</td>
+                            <td>${item.price ? item.price.toLocaleString() + ' تومان' : 'N/A'}</td>
+                            <td>${item.quantity !== null ? item.quantity : (item.stock !== null ? item.stock : 'N/A')}</td>
+                            <td><button class="btn-secondary" data-id="${item.id}" data-type="${item.type}" onclick="window.location.href='edit_item.html?id=${item.id}&type=${item.type}'"><i class="fas fa-edit"></i> ویرایش</button></td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+
+                } catch (error) {
+                    console.error("Error loading all items:", error);
+                    tableBody.innerHTML = '<tr><td colspan="5">خطا در بارگذاری اطلاعات.</td></tr>';
+                }
+            }
+
+            // Custom select dropdown logic
+            const customSelect = document.querySelector('.custom-select');
+            if (customSelect) {
+                const trigger = customSelect.querySelector('.custom-select-trigger');
+                const options = customSelect.querySelectorAll('.custom-option');
+                const hiddenInput = document.getElementById('productCategory');
+
+                trigger.addEventListener('click', () => {
+                    customSelect.classList.toggle('open');
+                });
+
+                options.forEach(option => {
+                    option.addEventListener('click', () => {
+                        trigger.querySelector('span').textContent = option.textContent;
+                        hiddenInput.value = option.dataset.value;
+                        customSelect.classList.remove('open');
+                    });
+                });
+                
+                window.addEventListener('click', (e) => {
+                    if (!customSelect.contains(e.target)) {
+                        customSelect.classList.remove('open');
+                    }
+                });
+            }
+
+            // --- Company Products Collapsible Logic ---
+            const companyProductsToggle = document.getElementById('company-products-toggle');
+            const companyProductsContent = document.getElementById('company-products-content');
+            if (companyProductsToggle && companyProductsContent) {
+                companyProductsToggle.addEventListener('click', () => {
+                    companyProductsToggle.classList.toggle('active');
+                    if (companyProductsContent.style.maxHeight && companyProductsContent.style.maxHeight !== '0px') {
+                        companyProductsContent.style.maxHeight = null;
+                    } else {
+                        companyProductsContent.style.maxHeight = companyProductsContent.scrollHeight + 'px';
+                    }
+                });
+            }
+            // --- Add Company Product Form Submission ---
+            const addCompanyProductForm = document.getElementById('add-company-product-form');
+            if (addCompanyProductForm) {
+                addCompanyProductForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    const name = document.getElementById('companyProductName').value;
+                    const price = document.getElementById('companyProductPrice').value;
+                    const category = document.getElementById('companyProductCategory').value;
+                    const logo = document.getElementById('companyProductLogo').files[0];
+                    const messageDiv = document.getElementById('company-product-form-message');
+                    messageDiv.textContent = '';
+                    const formData = new FormData();
+                    formData.append('name', name);
+                    formData.append('price', price);
+                    formData.append('category', category);
+                    formData.append('company', 'رایان اپ');
+                    if (logo) formData.append('image', logo);
+                    try {
+                        const token = localStorage.getItem('rayan_app_token');
+                        const res = await fetch('/api/company-products', {
+                            method: 'POST',
+                            headers: { 'Authorization': 'Bearer ' + token },
+                            body: formData
+                        });
+                        if (!res.ok) throw new Error('خطا در افزودن محصول شرکت');
+                        messageDiv.style.color = 'green';
+                        messageDiv.textContent = 'محصول شرکت با موفقیت اضافه شد!';
+                        addCompanyProductForm.reset();
+                        setTimeout(function() {
+                            window.location.href = 'company_products_list.html';
+                        }, 1200);
+                    } catch (err) {
+                        messageDiv.style.color = 'red';
+                        messageDiv.textContent = err.message;
+                    }
+                });
+            }
+            // --- Company Products List Collapsible ---
+            const companyProductsListToggle = document.getElementById('company-products-list-toggle');
+            const companyProductsListContent = document.getElementById('company-products-list-content');
+            if (companyProductsListToggle && companyProductsListContent) {
+                companyProductsListToggle.addEventListener('click', () => {
+                    companyProductsListToggle.classList.toggle('active');
+                    if (companyProductsListContent.style.maxHeight) {
+                        companyProductsListContent.style.maxHeight = null;
+                    } else {
+                        companyProductsListContent.style.maxHeight = companyProductsListContent.scrollHeight + "px";
+                    }
+                });
+            }
+            // --- Load Company Products List ---
+            async function loadCompanyProductsList() {
+                const tableContainer = document.getElementById('company-products-list-table-container');
+                if (!tableContainer) return;
+                tableContainer.innerHTML = '<div style="text-align:center;color:#888;">در حال بارگذاری...</div>';
+                try {
+                    const token = localStorage.getItem('rayan_app_token');
+                    const res = await fetch('/api/company-products', {
+                        headers: { 'Authorization': 'Bearer ' + token }
+                    });
+                    if (!res.ok) throw new Error('خطا در دریافت محصولات شرکت');
+                    const products = await res.json();
+                    if (!products.length) {
+                        tableContainer.innerHTML = '<div style="text-align:center;color:#888;">محصولی ثبت نشده است.</div>';
+                        return;
+                    }
+                    let html = '<table class="admin-table"><thead><tr><th>نام محصول</th><th>قیمت</th><th>دسته‌بندی</th><th>لوگو</th></tr></thead><tbody>';
+                    products.forEach(p => {
+                        html += `<tr><td>${p.name}</td><td>${p.price}</td><td>${p.category}</td><td>${p.image_path ? `<img src="${p.image_path}" style="width:48px;height:48px;object-fit:contain;">` : '-'}</td></tr>`;
+                    });
+                    html += '</tbody></table>';
+                    tableContainer.innerHTML = html;
+                } catch (err) {
+                    tableContainer.innerHTML = `<div style=\"text-align:center;color:#e53e3e;\">${err.message}</div>`;
+                }
+            }
+            const companyProductsListSection = document.getElementById('company-products-list-section');
+            if (companyProductsListSection) {
+                loadCompanyProductsList();
+            }
+
+            const goToCompanyProductsListBtn = document.getElementById('go-to-company-products-list');
+            if (goToCompanyProductsListBtn) {
+                goToCompanyProductsListBtn.addEventListener('click', function() {
+                    window.location.href = 'company_products_list.html';
+                });
+            }
+        });
+    </script>
+</body>
+</html> 

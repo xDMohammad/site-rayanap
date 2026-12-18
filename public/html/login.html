@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ورود به حساب | رایاناپ</title>
+    <meta name="description" content="ورود به حساب کاربری فروشگاه رایاناپ برای خرید قطعات کامپیوتر.">
+    <meta name="robots" content="noindex, follow">
+    <link rel="icon" href="/favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="app">
+    <div id="site-header"></div>
+    <main id="main-content">
+        <div class="login-container">
+            <h1>ورود به حساب</h1>
+            <form class="login-form" id="loginForm">
+                <div id="error-message" style="color: var(--primary); margin-bottom: 1rem; text-align: center;"></div>
+                <div class="form-group">
+                    <label for="username">نام کاربری یا ایمیل</label>
+                    <input type="text" id="username" name="username" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="password">رمز عبور</label>
+                    <input type="password" id="password" name="password" required autocomplete="current-password">
+                </div>
+                <div class="form-group remember-me-group">
+                    <input type="checkbox" id="remember-me" name="remember-me" class="remember-me-checkbox">
+                    <label for="remember-me" class="remember-me-label">مرا به خاطر بسپار</label>
+                </div>
+                <button type="submit">ورود</button>
+                <p class="auth-link">حساب ندارید؟ <a href="/register.html">ثبت‌نام کنید</a></p>
+            </form>
+        </div>
+    </main>
+    <div id="site-footer"></div>
+    <script src="/js/layout.js"></script>
+    <script src="/js/script.js"></script>
+    <script>
+        const form = document.getElementById('loginForm');
+        const errorMessage = document.getElementById('error-message');
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorMessage.textContent = '';
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: form.username.value, password: form.password.value })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    localStorage.setItem('rayan_app_token', data.accessToken);
+                    window.location.href = '/rayanapp.html';
+                } else {
+                    errorMessage.textContent = data.error || 'نام کاربری یا رمز عبور اشتباه است.';
+                }
+            } catch (err) {
+                errorMessage.textContent = 'خطای شبکه. لطفاً اتصال اینترنت را بررسی کنید.';
+            }
+        });
+    </script>
+</body>
+</html>

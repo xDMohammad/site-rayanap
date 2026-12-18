@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تایید کد پیامکی | رایاناپ</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="/favicon.png">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        .otp-container { text-align: center; }
+        .otp-input { font-size: 1.5rem; letter-spacing: 8px; text-align: center; width: 80%; height: 52px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 8px; }
+        .resend-btn { background: var(--bg); color: var(--text); border: 0; border-radius: 8px; padding: 10px 18px; margin-top: 12px; font-weight: 700; }
+        .msg { margin-top: 16px; }
+        .msg.success { color: var(--success); }
+        .msg.error { color: var(--primary); }
+    </style>
+</head>
+<body>
+    <div class="otp-container">
+        <h2>تایید شماره موبایل</h2>
+        <form id="otp-form">
+            <input type="text" id="otp" class="otp-input" maxlength="6" placeholder="کد ۶ رقمی" required autocomplete="one-time-code">
+            <button type="submit" class="btn">تایید</button>
+        </form>
+        <button id="resend-btn" class="resend-btn" type="button">ارسال مجدد کد</button>
+        <div id="otp-msg" class="msg"></div>
+    </div>
+    <script src="/js/verify_otp.js"></script>
+</body>
+</html> 

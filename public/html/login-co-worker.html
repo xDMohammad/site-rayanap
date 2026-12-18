@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ورود همکاران | رایاناپ</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="/favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body data-page="main">
+    <div id="site-header"></div>
+    <main id="main-content" class="auth-container">
+        <form id="login-co-worker-form" class="auth-form">
+            <h2>ورود همکاران</h2>
+            <div id="error-message" style="color: red; margin-bottom: 1rem; text-align: center;"></div>
+            <div class="form-group">
+                <label for="username">نام کاربری</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">رمز عبور</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <button type="submit" class="auth-button">ورود</button>
+            <div class="auth-link">
+                <p>حساب کاربری ندارید؟ <a href="register-co-worker.html">ثبت‌نام کنید</a></p>
+            </div>
+        </form>
+    </main>
+    <div id="site-footer"></div>
+    <script src="/js/layout.js"></script>
+    <script src="/js/script.js"></script>
+    <script>
+        const form = document.getElementById('login-co-worker-form');
+        const errorMessage = document.getElementById('error-message');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorMessage.textContent = '';
+
+            const username = form.username.value;
+            const password = form.password.value;
+
+            try {
+                const response = await fetch('/api/login-co-worker', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+
+                if (response.ok) {
+                    localStorage.setItem('rayan_mehr_token', data.accessToken);
+                    // Redirect to the main corporate page
+                    window.location.href = '/index.html';
+                } else {
+                    errorMessage.textContent = data.message || 'نام کاربری یا رمز عبور اشتباه است.';
+                }
+            } catch (err) {
+                errorMessage.textContent = 'خطای شبکه. لطفاً اتصال اینترنت خود را بررسی کنید.';
+            }
+        });
+    </script>
+</body>
+</html> 

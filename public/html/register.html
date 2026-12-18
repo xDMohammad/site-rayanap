@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ثبت‌نام | رایاناپ</title>
+    <meta name="description" content="ایجاد حساب کاربری در فروشگاه رایاناپ برای خرید قطعات کامپیوتر.">
+    <meta name="robots" content="noindex, follow">
+    <link rel="icon" href="/favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="app">
+    <div id="site-header"></div>
+    <main id="main-content">
+        <div class="register-container">
+            <h1>ثبت‌نام</h1>
+            <form class="register-form" id="registerForm">
+                <div id="error-message" class="error" style="display:none;color:var(--primary);text-align:center;margin-bottom:12px"></div>
+                <div id="success-message" class="success" style="display:none;color:var(--success);text-align:center;margin-bottom:12px"></div>
+                <div class="form-group">
+                    <label for="username">نام کاربری</label>
+                    <input type="text" id="username" name="username" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="firstname">نام</label>
+                    <input type="text" id="firstname" name="firstname" required autocomplete="given-name">
+                </div>
+                <div class="form-group">
+                    <label for="lastname">نام خانوادگی</label>
+                    <input type="text" id="lastname" name="lastname" required autocomplete="family-name">
+                </div>
+                <div class="form-group">
+                    <label for="email">ایمیل</label>
+                    <input type="email" id="email" name="email" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="phone">شماره موبایل</label>
+                    <input type="tel" id="phone" name="phone" required autocomplete="tel">
+                </div>
+                <div class="form-group">
+                    <label for="password">رمز عبور</label>
+                    <input type="password" id="password" name="password" required autocomplete="new-password">
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password">تکرار رمز عبور</label>
+                    <input type="password" id="confirm_password" name="confirm_password" required autocomplete="new-password">
+                </div>
+                <button type="submit">ثبت‌نام</button>
+                <p class="auth-link">حساب دارید؟ <a href="/login.html">وارد شوید</a></p>
+            </form>
+        </div>
+    </main>
+    <div id="site-footer"></div>
+    <script src="/js/layout.js"></script>
+    <script src="/js/script.js"></script>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errorMessage = document.getElementById('error-message');
+            const successMessage = document.getElementById('success-message');
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+            const formData = {
+                username: document.getElementById('username').value,
+                firstname: document.getElementById('firstname').value,
+                lastname: document.getElementById('lastname').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                password: document.getElementById('password').value,
+                confirm_password: document.getElementById('confirm_password').value
+            };
+            if (formData.password !== formData.confirm_password) {
+                errorMessage.textContent = 'رمز عبور و تکرار آن یکسان نیست.';
+                errorMessage.style.display = 'block';
+                return;
+            }
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    successMessage.textContent = data.message;
+                    successMessage.style.display = 'block';
+                    setTimeout(() => { window.location.href = '/login.html'; }, 1500);
+                } else {
+                    errorMessage.textContent = data.error;
+                    errorMessage.style.display = 'block';
+                }
+            } catch (error) {
+                errorMessage.textContent = 'خطا در ارتباط با سرور';
+                errorMessage.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
