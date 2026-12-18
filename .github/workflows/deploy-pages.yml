@@ -35,16 +35,20 @@ jobs:
           import json, pathlib, re
           cfg = json.loads("{\"repo\": \"site-rayanap\", \"rewrite_repo_prefix\": false, \"rewrite_leading_slash\": false, \"upgrade_http\": false}")
           root = pathlib.Path("_pages_dist")
+          q_class = "[" + chr(34) + chr(39) + "]"
           for html_file in root.rglob("*.html"):
               text = html_file.read_text(encoding="utf-8", errors="replace")
               orig = text
               if cfg["rewrite_repo_prefix"]:
                   prefix = "/" + cfg["repo"] + "/"
-                  text = re.sub(r'(href|src)=(["'])' + re.escape(prefix), r'\1=\2/', text, flags=re.IGNORECASE)
+                  pat = "(href|src)=(" + q_class + ")" + re.escape(prefix)
+                  text = re.sub(pat, r"\1=\2/", text, flags=re.IGNORECASE)
               if cfg["rewrite_leading_slash"]:
-                  text = re.sub(r'(href|src)=(["'])/(?!/)', r'\1=\2./', text, flags=re.IGNORECASE)
+                  pat = "(href|src)=(" + q_class + ")/(?!/)"
+                  text = re.sub(pat, r"\1=\2./", text, flags=re.IGNORECASE)
               if cfg["upgrade_http"]:
-                  text = re.sub(r'(href|src)=(["'])http://', r'\1=\2https://', text, flags=re.IGNORECASE)
+                  pat = "(href|src)=(" + q_class + ")http://"
+                  text = re.sub(pat, r"\1=\2https://", text, flags=re.IGNORECASE)
               if text != orig:
                   html_file.write_text(text, encoding="utf-8")
           PYEOF
