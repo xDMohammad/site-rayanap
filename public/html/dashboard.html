@@ -3,42 +3,53 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>داشبورد | رایاناپ</title>
+    <title>پنل کاربری | رایاناپ</title>
     <meta name="robots" content="noindex">
     <link rel="icon" href="/favicon.png">
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/styles.css?v=2">
 </head>
 <body data-page="app">
     <div id="site-header"></div>
-    <main id="main-content">
-        <div class="dashboard-container">
-            <h1>داشبورد کاربر</h1>
-            <div class="dashboard-info" id="dashboardInfo">در حال بارگذاری اطلاعات...</div>
-            <a href="/" class="back-link">بازگشت به صفحه اصلی</a>
+    <main id="main-content" class="auth-stage">
+        <div class="dashboard-container" style="max-width:560px;width:100%">
+            <div class="auth-brand-head">
+                <div class="auth-brand-icon"><i class="fas fa-id-card"></i></div>
+                <h1>پنل کاربری شما</h1>
+            </div>
+            <div id="dashboardInfo" style="text-align:center;color:var(--text-muted)">در حال بارگذاری اطلاعات...</div>
         </div>
     </main>
     <div id="site-footer"></div>
     <script src="/js/layout.js"></script>
     <script src="/js/script.js"></script>
     <script>
-    async function loadDashboard() {
-        const info = document.getElementById('dashboardInfo');
-        const token = localStorage.getItem('rayan_app_token') || localStorage.getItem('rayan_mehr_token');
-        try {
-            const res = await fetch('/api/me', { headers: token ? { Authorization: 'Bearer ' + token } : {} });
-            if (res.ok) {
-                const data = await res.json();
-                info.innerHTML = `خوش آمدید <b>${data.user.firstname || data.user.username}</b>!`;
-            } else {
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = await window.checkAuthStatus();
+            const info = document.getElementById('dashboardInfo');
+            if (!user) {
                 window.location.href = '/login.html';
+                return;
             }
-        } catch (e) {
-            info.innerHTML = 'خطا در دریافت اطلاعات.';
-        }
-    }
-    loadDashboard();
+            const esc = window.escapeHtml;
+            const roleText = user.isAdmin ? 'مدیر سیستم' : (user.isCoWorker ? 'همکار تاییدشده (دسترسی به موجودی کالاها فعال است)' : 'کاربر فروشگاه');
+            info.innerHTML = `
+                <div style="text-align:right;display:grid;gap:10px;background:rgba(255,255,255,0.65);padding:18px;border-radius:16px;border:1px solid var(--border);margin-bottom:18px">
+                    <div><strong>نام و نام خانوادگی:</strong> ${esc(user.firstname)} ${esc(user.lastname || '')}</div>
+                    <div><strong>نام کاربری:</strong> <span dir="ltr">${esc(user.username)}</span></div>
+                    ${user.phone ? `<div><strong>شماره تماس:</strong> <span dir="ltr">${esc(user.phone)}</span></div>` : ''}
+                    <div><strong>سطح دسترسی:</strong> <span style="color:var(--primary);font-weight:700">${roleText}</span></div>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+                    ${user.isAdmin ? '<a href="/admin-dashboard.html" class="cta-button"><i class="fas fa-gauge-high"></i> داشبورد مدیریت</a>' : ''}
+                    ${user.isCoWorker || user.isAdmin ? '<a href="/services.html" class="cta-button" style="background:linear-gradient(135deg,#2563eb,#06b6d4)"><i class="fas fa-handshake"></i> خدمات همکاری</a>' : ''}
+                    <a href="/cart.html" class="btn-secondary"><i class="fas fa-shopping-bag"></i> سبد خرید</a>
+                    <a href="/wishlist.html" class="btn-secondary"><i class="fas fa-heart"></i> علاقه‌مندی‌ها</a>
+                    <button type="button" class="btn-danger" onclick="window.logout()"><i class="fas fa-right-from-bracket"></i> خروج</button>
+                </div>
+            `;
+        });
     </script>
 </body>
 </html>

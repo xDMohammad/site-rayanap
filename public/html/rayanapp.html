@@ -3,142 +3,112 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>فروشگاه رایاناپ | خرید قطعات کامپیوتر و تجهیزات دیجیتال</title>
-    <meta name="description" content="فروشگاه رایاناپ: لپ‌تاپ، قطعات سخت‌افزار، لوازم جانبی، تجهیزات شبکه و نرم‌افزار با قیمت روز و ارسال سریع.">
+    <title>فروشگاه رایاناپ | همه محصولات و دسته‌بندی‌ها</title>
+    <meta name="description" content="فروشگاه رایاناپ: لپ‌تاپ، قطعات سخت‌افزار، مانیتور، لوازم جانبی، تجهیزات شبکه و نرم‌افزار با قیمت روز و ارسال سریع.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://rayanap.com/rayanapp.html">
     <link rel="icon" href="/favicon.png" type="image/png">
-    <meta property="og:title" content="فروشگاه رایاناپ">
-    <meta property="og:description" content="خرید قطعات کامپیوتر و تجهیزات دیجیتال.">
-    <meta property="og:image" content="/images/og-share.png">
-    <meta name="theme-color" content="#ff5a00">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/styles.css?v=2">
 </head>
 <body data-page="app">
     <div id="site-header"></div>
-    <main id="main-content" class="page-main">
-        <section class="home-hero" style="margin-top:16px">
-            <div class="advertisement-slider">
-                <div class="slider-inner">
-                    <div class="slider-item active">
-                        <img class="slider-bg" src="/images/banners/parts.png" alt="فروشگاه Rayanap" width="1200" height="340">
-                        <div class="slider-image hero-slide">
-                            <h2>به فروشگاه رایاناپ خوش آمدید</h2>
-                            <p>بهترین قطعات کامپیوتر با قیمت رقابتی و گارانتی معتبر.</p>
-                            <a class="cta-button" href="/category/parts.html">ورود به دسته‌بندی قطعات</a>
-                        </div>
-                    </div>
-                    <div class="slider-item">
-                        <img class="slider-bg" src="/images/banners/accessories.png" alt="لوازم جانبی Rayanap" width="1200" height="340">
-                        <div class="slider-image hero-slide">
-                            <h2>لوازم جانبی گیمینگ</h2>
-                            <p>کیبورد، ماوس، هدست و دسته بازی.</p>
-                            <a class="cta-button" href="/category/accessories.html">مشاهده لوازم جانبی</a>
-                        </div>
-                    </div>
-                    <div class="slider-item">
-                        <img class="slider-bg" src="/images/banners/laptop.png" alt="نرم‌افزار و لپ‌تاپ Rayanap" width="1200" height="340">
-                        <div class="slider-image hero-slide">
-                            <h2>لپ‌تاپ و نرم‌افزار</h2>
-                            <p>انتخاب مطمئن برای کار، تحصیل و بازی.</p>
-                            <a class="cta-button" href="/category/laptop.html">خرید لپ‌تاپ</a>
-                        </div>
-                    </div>
-                </div>
-                <div class="slider-nav-buttons">
-                    <button class="prev-slide" type="button" aria-label="قبلی"><i class="fas fa-chevron-right"></i></button>
-                    <button class="next-slide" type="button" aria-label="بعدی"><i class="fas fa-chevron-left"></i></button>
-                </div>
-                <div class="slider-dots">
-                    <span class="dot active"></span>
-                    <span class="dot"></span>
-                    <span class="dot"></span>
-                </div>
-            </div>
-            <div class="hero-side">
-                <a class="side-banner" href="/wishlist.html">
-                    <img src="/images/banners/laptop.png" alt="علاقه‌مندی‌ها" width="480" height="164">
-                    <h3>علاقه‌مندی‌ها</h3>
-                    <p>محصولات ذخیره‌شده شما</p>
-                </a>
-                <a class="side-banner alt" href="/cart.html">
-                    <img src="/images/banners/pc.png" alt="سبد خرید" width="480" height="164">
-                    <h3>سبد خرید</h3>
-                    <p>ادامه فرآیند سفارش</p>
-                </a>
-            </div>
-        </section>
 
-        <section class="categories-grid-section">
-            <div class="section-head">
-                <h2>دسته‌بندی فروشگاه</h2>
+    <main id="main-content" class="category-page-main">
+        <header class="category-hero-glass">
+            <div>
+                <h1><i class="fas fa-store"></i> <span>فروشگاه رایاناپ</span></h1>
+                <p style="color:var(--text-muted);font-size:13.5px;margin-top:4px">فیلتر سریع بر اساس دسته‌بندی، زیرمجموعه و قیمت</p>
             </div>
-            <div class="categories-grid">
-                <a class="circle-cat" href="/category/laptop.html">
-                    <div class="icon category-image"><img src="/images/categories/laptop.png" alt="لپ‌تاپ" width="112" height="112"></div>
-                    <h3>لپ‌تاپ</h3>
-                    <p id="count-laptop">مشاهده</p>
-                </a>
-                <a class="circle-cat" href="/category/software.html">
-                    <div class="icon category-image"><img src="/images/categories/software.png" alt="نرم‌افزار" width="112" height="112"></div>
-                    <h3>نرم‌افزار</h3>
-                    <p id="count-software">مشاهده</p>
-                </a>
-                <a class="circle-cat" href="/category/network-equipment.html">
-                    <div class="icon category-image"><img src="/images/categories/network.png" alt="تجهیزات شبکه" width="112" height="112"></div>
-                    <h3>تجهیزات شبکه</h3>
-                    <p id="count-network-equipment">مشاهده</p>
-                </a>
-                <a class="circle-cat" href="/category/office-machines.html">
-                    <div class="icon category-image"><img src="/images/categories/office.png" alt="ماشین اداری" width="112" height="112"></div>
-                    <h3>ماشین اداری</h3>
-                    <p id="count-office-machines">مشاهده</p>
-                </a>
-                <a class="circle-cat" href="/category/assembled-cases.html">
-                    <div class="icon category-image"><img src="/images/categories/case.png" alt="کیس اسمبل‌شده" width="112" height="112"></div>
-                    <h3>کیس اسمبل‌شده</h3>
-                    <p id="count-assembled-cases">مشاهده</p>
-                </a>
-                <a class="circle-cat" href="/category/mini-pc.html">
-                    <div class="icon category-image"><img src="/images/categories/minipc.png" alt="مینی پی‌سی" width="112" height="112"></div>
-                    <h3>مینی پی‌سی</h3>
-                    <p id="count-mini-pc">مشاهده</p>
-                </a>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <span id="store-count-pill" class="tag-chip" style="padding:7px 14px;font-size:12.5px">همه کالاها</span>
+                <select id="store-sort-select" class="sort-select-glass" aria-label="مرتب‌سازی">
+                    <option value="newest">جدیدترین</option>
+                    <option value="price_asc">ارزان‌ترین</option>
+                    <option value="price_desc">گران‌ترین</option>
+                </select>
             </div>
-        </section>
+        </header>
 
-        <section class="section-block amazing">
-            <div class="section-head">
-                <h2>فروش ویژه</h2>
-                <div class="countdown" id="offer-countdown"><span>00</span>:<span>00</span>:<span>00</span></div>
-            </div>
-            <div class="product-rail" data-product-rail="parts"></div>
-        </section>
+        <div class="category-toolbar">
+            <div class="subcategory-pills" id="store-category-pills"></div>
+        </div>
 
-        <section class="section-block">
-            <div class="section-head">
-                <h2>لپ‌تاپ‌های منتخب</h2>
-                <a href="/category/laptop.html">مشاهده همه</a>
-            </div>
-            <div class="product-rail" data-product-rail="laptop"></div>
-        </section>
+        <div class="loader-container" id="store-loader"><div class="loader"></div></div>
+        <section id="store-products-grid" class="products-grid" style="display:none"></section>
+        <div id="store-empty" class="wishlist-empty" style="display:none">
+            <i class="fas fa-box-open" style="font-size:40px;color:var(--primary);margin-bottom:10px"></i>
+            <h2>محصولی برای نمایش وجود ندارد</h2>
+            <p style="color:var(--text-muted)">به زودی محصولات جدید در این دسته‌بندی اضافه خواهند شد.</p>
+        </div>
     </main>
+
     <div id="site-footer"></div>
     <script src="/js/layout.js"></script>
     <script src="/js/script.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            window.checkAuthStatus('app');
-            if (typeof window.fillProductRails === 'function') window.fillProductRails();
-            const isAdmin = localStorage.getItem('isAdmin');
-            if (isAdmin === '1' || isAdmin === 1) {
-                const link = document.getElementById('company-products-admin-link');
-                if (link) link.style.display = 'inline-block';
+        document.addEventListener('DOMContentLoaded', async () => {
+            await window.checkAuthStatus();
+            const categories = await window.getSiteCategories();
+            const pillsEl = document.getElementById('store-category-pills');
+            const grid = document.getElementById('store-products-grid');
+            const loader = document.getElementById('store-loader');
+            const emptyBox = document.getElementById('store-empty');
+            const countPill = document.getElementById('store-count-pill');
+            const sortSel = document.getElementById('store-sort-select');
+
+            let activeCat = '';
+            let activeSort = 'newest';
+            const esc = window.escapeHtml;
+
+            function renderCatPills() {
+                pillsEl.innerHTML = `<button type="button" class="sub-filter-pill${!activeCat ? ' active' : ''}" data-cat="">همه محصولات</button>` +
+                    categories.map((c) => `
+                        <button type="button" class="sub-filter-pill${activeCat === c.slug ? ' active' : ''}" data-cat="${esc(c.slug)}">
+                            <i class="fas ${esc(c.icon || 'fa-layer-group')}" style="margin-left:5px"></i>${esc(c.name)}
+                        </button>
+                    `).join('');
+
+                pillsEl.querySelectorAll('.sub-filter-pill').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        activeCat = btn.getAttribute('data-cat') || '';
+                        renderCatPills();
+                        loadStoreProducts();
+                    });
+                });
             }
+
+            async function loadStoreProducts() {
+                loader.style.display = 'block';
+                grid.style.display = 'none';
+                emptyBox.style.display = 'none';
+                try {
+                    const qs = new URLSearchParams({ sort: activeSort, limit: '60' });
+                    if (activeCat) qs.set('category', activeCat);
+                    const res = await window.authFetch('/api/products?' + qs.toString());
+                    const items = await res.json();
+                    loader.style.display = 'none';
+                    countPill.textContent = `${new Intl.NumberFormat('fa-IR').format(items.length || 0)} کالا`;
+                    if (Array.isArray(items) && items.length) {
+                        grid.innerHTML = items.map((p, i) => window.renderProductCard(p, i)).join('');
+                        grid.style.display = 'grid';
+                    } else {
+                        emptyBox.style.display = 'block';
+                    }
+                } catch {
+                    loader.style.display = 'none';
+                    emptyBox.style.display = 'block';
+                }
+            }
+
+            sortSel.addEventListener('change', (e) => {
+                activeSort = e.target.value;
+                loadStoreProducts();
+            });
+
+            renderCatPills();
+            loadStoreProducts();
         });
     </script>
 </body>

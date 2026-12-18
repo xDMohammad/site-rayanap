@@ -8,7 +8,7 @@
     <meta name="robots" content="noindex, follow">
     <link rel="icon" href="/favicon.png">
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/styles.css?v=2">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body data-page="main">
@@ -34,10 +34,10 @@
     <script src="/js/script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async function() {
-            window.checkAuthStatus('main');
+            await window.checkAuthStatus();
             const servicesContainer = document.getElementById('services-container');
             const accessDeniedMessage = document.getElementById('access-denied-message');
-            const token = localStorage.getItem('rayan_mehr_token');
+            const token = window.getAuthToken();
             if (!token) {
                 servicesContainer.classList.add('hidden');
                 accessDeniedMessage.classList.remove('hidden');
@@ -50,26 +50,27 @@
                 if (!response.ok) throw new Error('Access Denied');
                 const services = await response.json();
                 servicesContainer.innerHTML = '';
+                const esc = window.escapeHtml;
                 if(services.length === 0) {
-                    servicesContainer.innerHTML = '<p style="text-align:center; width:100%;">در حال حاضر خدمتی برای نمایش وجود ندارد.</p>';
+                    servicesContainer.innerHTML = '<div class="cart-empty" style="grid-column:1/-1">در حال حاضر خدمتی برای نمایش وجود ندارد.</div>';
                 } else {
                     services.forEach((service, i) => {
                         const serviceCard = document.createElement('div');
-                        serviceCard.className = 'service-card';
-                        serviceCard.style.animationDelay = (i * 0.08) + 's';
+                        serviceCard.className = 'service-card stagger-item';
+                        serviceCard.style.setProperty('--stagger-delay', (Math.min(i, 6) * 50) + 'ms');
                         serviceCard.innerHTML = `
                             <div class="service-card-image">
-                                <img src="${service.image_path || '/images/placeholder.png'}" alt="${service.name}">
+                                <img src="${esc(window.normalizeImageUrl(service.image_path))}" alt="${esc(service.name)}">
                             </div>
                             <div class="service-card-content">
-                                <h3>${service.name}</h3>
-                                <p>${service.description || ''}</p>
+                                <h3>${esc(service.name)}</h3>
+                                <p>${esc(service.description || '')}</p>
                             </div>
                             <div class="service-footer">
-                                <span class="price">${service.price ? service.price.toLocaleString() + ' تومان' : 'قیمت نامشخص'}</span>
-                                <span class="quantity">موجودی: ${service.quantity}</span>
+                                <span class="price">${service.price ? new Intl.NumberFormat('fa-IR').format(service.price) + ' تومان' : 'قیمت نامشخص'}</span>
+                                <span class="status-pill verified">موجودی: ${new Intl.NumberFormat('fa-IR').format(service.quantity || 0)}</span>
                             </div>
-                            <button class="add-to-co-worker-cart" type="button" data-id="${service.id}" data-name="${service.name}" data-price="${service.price}" data-image="${service.image_path || '/images/placeholder.png'}" data-description="${encodeURIComponent(service.description || '')}">
+                            <button class="add-to-co-worker-cart" type="button" data-id="${service.id}" data-name="${esc(service.name)}" data-price="${Number(service.price) || 0}" data-image="${esc(window.normalizeImageUrl(service.image_path))}" data-description="${encodeURIComponent(service.description || '')}">
                                 <i class="fas fa-shopping-cart"></i> افزودن به سبد خرید
                             </button>
                         `;
