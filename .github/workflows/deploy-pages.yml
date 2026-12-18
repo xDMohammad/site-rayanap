@@ -1,0 +1,58 @@
+name: Assemble & Deploy Full Site with Assets (GitLaunch)
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble site & all CSS/JS/Media assets
+        run: |
+          rm -rf /tmp/_pages_dist _pages_dist && mkdir -p /tmp/_pages_dist && cp -a . /tmp/_pages_dist/ && rm -rf /tmp/_pages_dist/.git /tmp/_pages_dist/.github /tmp/_pages_dist/node_modules && mv /tmp/_pages_dist _pages_dist
+          touch "_pages_dist/.nojekyll"
+          if [ -f "_pages_dist/index.html" ] && [ ! -f "_pages_dist/404.html" ]; then
+            cp "_pages_dist/index.html" "_pages_dist/404.html"
+          fi
+      - name: Normalize CSS/JS asset paths in HTML
+        run: |
+          python3 - << 'PYEOF'
+          import json, pathlib, re
+          cfg = json.loads("{\"repo\": \"site-rayanap\", \"rewrite_repo_prefix\": false, \"rewrite_leading_slash\": false, \"upgrade_http\": false}")
+          root = pathlib.Path("_pages_dist")
+          for html_file in root.rglob("*.html"):
+              text = html_file.read_text(encoding="utf-8", errors="replace")
+              orig = text
+              if cfg["rewrite_repo_prefix"]:
+                  prefix = "/" + cfg["repo"] + "/"
+                  text = re.sub(r'(href|src)=(["'])' + re.escape(prefix), r'\1=\2/', text, flags=re.IGNORECASE)
+              if cfg["rewrite_leading_slash"]:
+                  text = re.sub(r'(href|src)=(["'])/(?!/)', r'\1=\2./', text, flags=re.IGNORECASE)
+              if cfg["upgrade_http"]:
+                  text = re.sub(r'(href|src)=(["'])http://', r'\1=\2https://', text, flags=re.IGNORECASE)
+              if text != orig:
+                  html_file.write_text(text, encoding="utf-8")
+          PYEOF
+      - name: Write CNAME
+        run: echo "rayanap.ir" > "_pages_dist/CNAME"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_pages_dist"
+      - id: deployment
+        uses: actions/deploy-pages@v4
